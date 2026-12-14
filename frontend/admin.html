@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>FRENCH_CARDS — Админка</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .admin-layout {
+            display: grid;
+            gap: 14px;
+        }
+
+        .panel.admin-layout {
+            max-width: 860px;
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .admin-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: end;
+        }
+
+        .admin-row > * {
+            flex: 1 1 180px;
+        }
+
+        .card-table-wrap {
+            margin-top: 10px;
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: #fff;
+        }
+
+        .card-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 780px;
+        }
+
+        .card-table th,
+        .card-table td {
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+            padding: 10px;
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        .card-table th {
+            background: #f7f9fc;
+            font-weight: 700;
+        }
+
+        .audio-preview {
+            width: 180px;
+        }
+
+        .top-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .inline-link {
+            color: var(--accent);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .inline-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+<main class="page">
+    <section class="panel admin-layout">
+        <div class="top-actions">
+            <h1 class="title">Админка FRENCH_CARDS</h1>
+            <div class="admin-row" style="flex: 0 0 auto; align-items: center;">
+                <a class="inline-link" href="/index.html">← В тренажёр</a>
+                <button id="logout-button" type="button" class="secondary-button">Выйти</button>
+            </div>
+        </div>
+
+        <section>
+            <h2 class="app-title">Настройки</h2>
+            <div class="admin-row">
+                <div>
+                    <label for="cycle-size">Размер цикла (cycle_size)</label>
+                    <input id="cycle-size" type="number" min="1" max="1000" required>
+                </div>
+                <div style="flex: 0 0 auto;">
+                    <button id="save-settings-button" type="button" class="primary-button">Сохранить</button>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="app-title">Разделы</h2>
+            <div class="admin-row">
+                <div>
+                    <label for="new-section-title">Новый раздел</label>
+                    <input id="new-section-title" type="text" placeholder="Например: Dialogues B1" maxlength="255">
+                </div>
+                <div>
+                    <label for="new-section-order">Порядок</label>
+                    <input id="new-section-order" type="number" value="0">
+                </div>
+                <div style="flex: 0 0 auto;">
+                    <button id="create-section-button" type="button" class="primary-button">Создать раздел</button>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="app-title">Карточки</h2>
+            <div class="admin-row">
+                <div>
+                    <label for="cards-section-select">Раздел для просмотра</label>
+                    <select id="cards-section-select"></select>
+                </div>
+                <div style="flex: 0 0 auto;">
+                    <button id="refresh-cards-button" type="button" class="secondary-button">Обновить</button>
+                </div>
+                <div style="flex: 0 0 auto;">
+                    <button id="delete-selected-button" type="button" class="secondary-button">Удалить выбранные</button>
+                </div>
+            </div>
+
+            <div class="card-table-wrap">
+                <table class="card-table">
+                    <thead>
+                    <tr>
+                        <th>Удалить</th>
+                        <th>ID</th>
+                        <th>Французский</th>
+                        <th>Русский</th>
+                        <th>Файл</th>
+                        <th>Прослушать</th>
+                    </tr>
+                    </thead>
+                    <tbody id="cards-table-body"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="app-title">Загрузить новый</h2>
+            <form id="upload-form" class="admin-layout" enctype="multipart/form-data">
+                <div class="admin-row">
+                    <div>
+                        <label for="upload-section-select">Раздел</label>
+                        <select id="upload-section-select" required></select>
+                    </div>
+                    <div>
+                        <label for="upload-file">MP3 файл</label>
+                        <input id="upload-file" type="file" accept="audio/mpeg,.mp3" required>
+                    </div>
+                </div>
+
+                <div class="admin-row">
+                    <div>
+                        <label for="upload-french">Французская фраза</label>
+                        <input id="upload-french" type="text" placeholder="Можно оставить пустым для автоподстановки">
+                    </div>
+                    <div>
+                        <label for="upload-russian">Русская фраза</label>
+                        <input id="upload-russian" type="text" placeholder="Можно оставить пустым для автоподстановки">
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: flex-start;">
+                    <button id="upload-button" type="submit" class="primary-button">Загрузить карточку</button>
+                </div>
+            </form>
+        </section>
+
+        <p id="admin-message" class="message" aria-live="polite"></p>
+    </section>
+</main>
+
+<script src="/static/js/admin.js" defer></script>
+</body>
+</html>

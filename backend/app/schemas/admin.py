@@ -1,0 +1,36 @@
+﻿from pydantic import BaseModel, Field
+
+
+class AdminSectionCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=255)
+    sort_order: int = 0
+
+
+class AdminSectionRead(BaseModel):
+    id: int
+    title: str
+    sort_order: int
+
+
+class AdminCardRead(BaseModel):
+    id: int
+    section_id: int
+    french_text: str
+    russian_text: str
+    audio_filename: str
+
+
+class AdminDeleteCardsRequest(BaseModel):
+    card_ids: list[int] = Field(default_factory=list)
+
+
+class AdminDeleteCardsResponse(BaseModel):
+    deleted_count: int
+
+
+class AdminSettingRead(BaseModel):
+    cycle_size: int
+
+
+class AdminSettingUpdate(BaseModel):
+    cycle_size: int = Field(ge=1, le=1000)

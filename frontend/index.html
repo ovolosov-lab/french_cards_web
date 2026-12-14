@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>FRENCH_CARDS</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<main class="page">
+    <section id="auth-section" class="panel">
+        <h1 class="title">FRENCH_CARDS</h1>
+        <p class="subtitle">Тренажёр французских фраз с аудио</p>
+
+        <div class="auth-tabs" role="tablist" aria-label="Авторизация">
+            <button type="button" class="tab-button active" data-tab="login" aria-selected="true">Вход</button>
+            <button type="button" class="tab-button" data-tab="register" aria-selected="false">Регистрация</button>
+        </div>
+
+        <form id="login-form" class="auth-form" autocomplete="on">
+            <label for="login-username">Логин</label>
+            <input id="login-username" name="login" type="text" minlength="3" required>
+
+            <label for="login-password">Пароль</label>
+            <input id="login-password" name="password" type="password" minlength="4" required>
+
+            <button type="submit" class="primary-button">Войти</button>
+        </form>
+
+        <form id="register-form" class="auth-form hidden" autocomplete="on">
+            <label for="register-username">Логин</label>
+            <input id="register-username" name="login" type="text" minlength="3" required>
+
+            <label for="register-password">Пароль</label>
+            <input id="register-password" name="password" type="password" minlength="4" required>
+
+            <button type="submit" class="primary-button">Зарегистрироваться</button>
+        </form>
+
+        <p id="auth-message" class="message" aria-live="polite"></p>
+    </section>
+
+    <section id="app-section" class="panel hidden">
+        <header class="app-header">
+            <div class="header-row">
+                <h2 class="app-title">Карточки</h2>
+                <a id="admin-link" class="admin-link hidden" href="/admin.html">Админка</a>
+            </div>
+
+            <div class="header-controls">
+                <label for="section-select">Раздел:</label>
+                <select id="section-select"></select>
+                <button id="logout-button" type="button" class="secondary-button">Выйти</button>
+            </div>
+
+            <div class="progress-row">
+                <div id="progress-info" class="progress-info">0 / 0</div>
+                <label class="language-option"><input id="russian-first" type="checkbox"> Сначала на русском</label>
+            </div>
+        </header>
+
+        <section class="card-section">
+            <div class="card-scene" id="card-scene">
+                <article id="card" class="card" tabindex="0" aria-label="Карточка, нажмите для переворота">
+                    <div class="card-face card-front">
+                        <p id="front-text" class="card-text">Выберите раздел</p>
+                    </div>
+                    <div class="card-face card-back">
+                        <p id="back-text" class="card-text"></p>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class="controls">
+            <div class="nav-controls">
+                <button id="prev-button" type="button" class="control-button" aria-label="Предыдущая карточка">◁</button>
+                <button id="play-button" type="button" class="control-button" aria-label="Воспроизвести аудио">🔊</button>
+                <button id="next-button" type="button" class="control-button" aria-label="Следующая карточка">▷</button>
+            </div>
+
+            <div class="action-controls">
+                <button id="archive-button" type="button" class="primary-button">В архив</button>
+                <button id="reset-button" type="button" class="secondary-button" title="Вернуть все карточки раздела из архива">Вернуть из Архива</button>
+            </div>
+        </section>
+
+        <p id="app-message" class="message" aria-live="polite"></p>
+    </section>
+</main>
+
+<script src="/static/js/app.js" defer></script>
+</body>
+</html>

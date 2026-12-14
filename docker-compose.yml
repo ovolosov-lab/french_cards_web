@@ -1,0 +1,14 @@
+﻿services:
+  app:
+    build:
+      context: ./backend
+    container_name: french_cards_app
+    env_file:
+      - ./.env
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./OLD_MP3:/app/OLD_MP3:ro
+    restart: unless-stopped

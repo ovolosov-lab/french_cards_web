@@ -1,0 +1,7 @@
+﻿backend/.venv/
+data/
+logs/
+.env
+__pycache__/
+.idea/
+.vscode/
