@@ -50,8 +50,8 @@ async def get_sections(current_user: CurrentUser, db: DbSession) -> list[Section
                 UserProgress.user_id == current_user.id,
             ),
         )
-        .group_by(Section.id, Section.title, Section.sort_order)
-        .order_by(Section.sort_order.asc(), Section.id.asc())
+        .group_by(Section.id, Section.title)
+        .order_by(Section.id.asc())
     )
 
     rows = (await db.execute(query)).all()
@@ -75,15 +75,17 @@ async def get_section_pool(section_id: int, current_user: CurrentUser, db: DbSes
     cycle_size = await get_cycle_size(db)
 
     archived_subquery = select(UserProgress.card_id).where(UserProgress.user_id == current_user.id)
-    pool_query = (
-        select(Card)
-        .where(
-            Card.section_id == section_id,
-            ~Card.id.in_(archived_subquery),
-        )
-        .order_by(func.random())
-        .limit(cycle_size)
+    pool_query = select(Card).where(
+        Card.section_id == section_id,
+        ~Card.id.in_(archived_subquery),
     )
+
+    if section.shuffle_enabled == 1:
+        pool_query = pool_query.order_by(func.random())
+    else:
+        pool_query = pool_query.order_by(Card.id.asc())
+
+    pool_query = pool_query.limit(cycle_size)
     cards = (await db.execute(pool_query)).scalars().all()
 
     return CardPoolResponse(
@@ -129,7 +131,13 @@ async def archive_card(
     if exclude_ids:
         replacement_query = replacement_query.where(~Card.id.in_(exclude_ids))
 
-    replacement_query = replacement_query.order_by(func.random()).limit(1)
+    section = await db.get(Section, card.section_id)
+    if section is not None and section.shuffle_enabled == 0:
+        replacement_query = replacement_query.order_by(Card.id.asc())
+    else:
+        replacement_query = replacement_query.order_by(func.random())
+
+    replacement_query = replacement_query.limit(1)
     new_card = (await db.execute(replacement_query)).scalar_one_or_none()
 
     response_card: CardRead | None = None

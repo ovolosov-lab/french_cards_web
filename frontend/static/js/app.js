@@ -1,4 +1,4 @@
-const state = {
+﻿const state = {
     user: null,
     sections: [],
     sectionId: null,
@@ -253,7 +253,7 @@ async function loadPoolForCurrentSection() {
     state.cards = payload.cards ?? [];
     state.currentIndex = 0;
     renderCard();
-    if (state.cards.length) {
+    if (state.cards.length && shouldAutoplayCurrentCard()) {
         playCurrentCard(true);
     }
 
@@ -262,6 +262,10 @@ async function loadPoolForCurrentSection() {
     } else {
         clearMessage(appMessage);
     }
+}
+
+function shouldAutoplayCurrentCard() {
+    return !russianFirstInput.checked;
 }
 
 async function playCurrentCard(silent = false) {
@@ -298,7 +302,9 @@ function changeCard(step) {
     state.currentIndex = nextIndex;
     animateNextTransition();
     renderCard();
-    playCurrentCard();
+    if (shouldAutoplayCurrentCard()) {
+        playCurrentCard();
+    }
 }
 
 async function archiveCurrentCard() {
@@ -334,7 +340,9 @@ async function archiveCurrentCard() {
             if (wasCurrent) {
                 player.pause();
                 renderCard();
-                await playCurrentCard();
+                if (shouldAutoplayCurrentCard()) {
+                    await playCurrentCard();
+                }
             } else {
                 preloadNextCardAudio();
             }
@@ -349,7 +357,9 @@ async function archiveCurrentCard() {
             if (wasCurrent) {
                 player.pause();
                 renderCard();
-                await playCurrentCard();
+                if (shouldAutoplayCurrentCard()) {
+                    await playCurrentCard();
+                }
             } else {
                 progressInfo.textContent = `${state.currentIndex + 1} / ${state.cards.length}`;
                 preloadNextCardAudio();
@@ -555,3 +565,4 @@ function init() {
 }
 
 init();
+

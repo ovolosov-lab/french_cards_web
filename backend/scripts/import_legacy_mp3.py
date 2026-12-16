@@ -52,6 +52,17 @@ def parse_card_texts(file_path: Path) -> tuple[str, str] | None:
     return french_text, russian_text
 
 
+def parse_section_dir_name(section_dir_name: str) -> tuple[str, int]:
+    section_title, separator, shuffle_raw = section_dir_name.rpartition("_")
+    if separator != "_" or shuffle_raw not in {"0", "1"}:
+        return section_dir_name, 1
+
+    if not section_title:
+        return section_dir_name, 1
+
+    return section_title, int(shuffle_raw)
+
+
 async def ensure_admin_user() -> None:
     async with AsyncSessionLocal() as session:
         stmt = select(User).where(User.login == settings.ADMIN_LOGIN)
@@ -70,15 +81,18 @@ async def ensure_admin_user() -> None:
         logger.info("Admin user '{}' created", settings.ADMIN_LOGIN)
 
 
-async def ensure_section(section_title: str) -> Section:
+async def ensure_section(section_title: str, shuffle_enabled: int) -> Section:
     async with AsyncSessionLocal() as session:
         stmt = select(Section).where(Section.title == section_title)
         section = (await session.execute(stmt)).scalar_one_or_none()
         if section:
+            if section.shuffle_enabled != shuffle_enabled:
+                section.shuffle_enabled = shuffle_enabled
+                await session.commit()
             logger.info("Section '{}' already exists (id={})", section_title, section.id)
             return section
 
-        section = Section(title=section_title)
+        section = Section(title=section_title, shuffle_enabled=shuffle_enabled)
         session.add(section)
         await session.commit()
         await session.refresh(section)
@@ -169,7 +183,8 @@ async def async_main(args: argparse.Namespace) -> int:
     await ensure_admin_user()
     totals = {"imported": 0, "duplicates": 0, "invalid": 0, "errors": 0}
     for section_dir in section_dirs:
-        section = await ensure_section(section_dir.name)
+        section_title, shuffle_enabled = parse_section_dir_name(section_dir.name)
+        section = await ensure_section(section_title=section_title, shuffle_enabled=shuffle_enabled)
         counters = await import_cards(source_dir=section_dir, section_id=section.id, audio_dir=audio_dir)
         for key in totals:
             totals[key] += counters[key]
@@ -195,3 +210,5 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+

@@ -1,4 +1,4 @@
-const state = {
+﻿const state = {
     user: null,
     sections: [],
     selectedSectionId: null,
@@ -9,7 +9,7 @@ const cycleSizeInput = document.getElementById("cycle-size");
 const saveSettingsButton = document.getElementById("save-settings-button");
 
 const newSectionTitleInput = document.getElementById("new-section-title");
-const newSectionOrderInput = document.getElementById("new-section-order");
+const newSectionShuffleInputs = document.querySelectorAll("input[name=\"new-section-shuffle\"]");
 const createSectionButton = document.getElementById("create-section-button");
 
 const cardsSectionSelect = document.getElementById("cards-section-select");
@@ -240,15 +240,15 @@ async function saveSettings() {
 
 async function createSection() {
     const title = newSectionTitleInput.value.trim();
-    const sortOrder = Number(newSectionOrderInput.value || 0);
+    const selectedShuffle = Array.from(newSectionShuffleInputs).find((input) => input.checked);
+    const shuffleEnabled = Number(selectedShuffle?.value ?? 1);
 
     if (!title) {
         showMessage("Введите название нового раздела", true);
         return;
     }
-
-    if (!Number.isInteger(sortOrder)) {
-        showMessage("Порядок раздела должен быть целым числом", true);
+    if (![0, 1].includes(shuffleEnabled)) {
+        showMessage("Выберите режим перемешивания", true);
         return;
     }
 
@@ -259,7 +259,7 @@ async function createSection() {
         await apiFetch("/api/admin/sections", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ title, sort_order: sortOrder }),
+            body: JSON.stringify({ title, shuffle_enabled: shuffleEnabled }),
         });
 
         newSectionTitleInput.value = "";
@@ -449,3 +449,4 @@ async function init() {
 }
 
 init();
+

@@ -54,13 +54,13 @@ async def create_section(payload: AdminSectionCreate, current_admin: CurrentAdmi
     if existing_section is not None:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Section already exists")
 
-    section = Section(title=title, sort_order=payload.sort_order)
+    section = Section(title=title, sort_order=0, shuffle_enabled=payload.shuffle_enabled)
     db.add(section)
     await db.commit()
     await db.refresh(section)
     logger.info("Admin created section '{}' (id={})", section.title, section.id)
 
-    return AdminSectionRead(id=section.id, title=section.title, sort_order=section.sort_order)
+    return AdminSectionRead(id=section.id, title=section.title, shuffle_enabled=section.shuffle_enabled)
 
 
 @router.get("/cards", response_model=list[AdminCardRead])

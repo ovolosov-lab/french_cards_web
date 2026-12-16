@@ -3,13 +3,13 @@
 
 class AdminSectionCreate(BaseModel):
     title: str = Field(min_length=1, max_length=255)
-    sort_order: int = 0
+    shuffle_enabled: int = Field(default=1, ge=0, le=1)
 
 
 class AdminSectionRead(BaseModel):
     id: int
     title: str
-    sort_order: int
+    shuffle_enabled: int
 
 
 class AdminCardRead(BaseModel):

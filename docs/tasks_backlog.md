@@ -47,7 +47,7 @@
 1. Создать `backend/app/db/base.py` и `backend/app/db/session.py` (`create_async_engine`, `async_sessionmaker`, зависимость `get_db`). Настроить событие SQLAlchemy для обязательного выполнения `PRAGMA foreign_keys = ON` при каждом соединении с SQLite.
 2. Создать ORM-модели в `backend/app/models/`:
    - `User` (`users`: `id`, `login`, `password_hash`, `is_admin`, `created_at`)
-   - `Section` (`sections`: `id`, `title`, `sort_order`)
+   - `Section` (`sections`: `id`, `title`, `sort_order`, `shuffle_enabled`)
    - `Card` (`cards`: `id`, `section_id`, `french_text`, `russian_text`, `audio_filename`, `created_at` + составной `UniqueConstraint("section_id", "french_text")`)
    - `UserProgress` (`user_progress`: составной PK `(user_id, card_id)`, `archived_at`, `ON DELETE CASCADE`)
    - `Setting` (`settings`: `key`, `value`)
@@ -171,6 +171,7 @@ DbSession = Annotated[AsyncSession, Depends(get_db)]
 5. Реализовать внизу страницы форму «Загрузить новый» (выбор раздела, выбор .mp3, поля французской и русской фраз с автозаполнением из имени файла при выборе файла).
 
 **Критерий приёмки:** Администратор может полностью управлять словарём, аудиофайлами и размером цикла через браузер без обращения к серверу по SSH.   
+
 
 
 

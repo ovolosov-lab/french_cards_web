@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -110,8 +110,9 @@
                     <input id="new-section-title" type="text" placeholder="Например: Dialogues B1" maxlength="255">
                 </div>
                 <div>
-                    <label for="new-section-order">Порядок</label>
-                    <input id="new-section-order" type="number" value="0">
+                    <label for="new-section-shuffle-yes">Включить перемешивание</label>
+                    <label><input id="new-section-shuffle-yes" type="radio" name="new-section-shuffle" value="1" checked> Да</label>
+                    <label><input type="radio" name="new-section-shuffle" value="0"> Нет</label>
                 </div>
                 <div style="flex: 0 0 auto;">
                     <button id="create-section-button" type="button" class="primary-button">Создать раздел</button>
@@ -189,3 +190,5 @@
 <script src="/static/js/admin.js" defer></script>
 </body>
 </html>
+
+

@@ -1,4 +1,4 @@
-# System Design: Веб-приложение "Карточки с аудио для изучения французского языка" (FRENCH_CARDS)
+﻿# System Design: Веб-приложение "Карточки с аудио для изучения французского языка" (FRENCH_CARDS)
 
 ## 1. Общее описание
 Многопользовательское веб-приложение для интервального/циклического изучения французских фраз на слух и визуально. 
@@ -44,7 +44,8 @@ CREATE TABLE users (
 CREATE TABLE sections (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     title TEXT NOT NULL UNIQUE,
-    sort_order INTEGER NOT NULL DEFAULT 0
+    sort_order INTEGER NOT NULL DEFAULT 0,
+    shuffle_enabled INTEGER NOT NULL DEFAULT 1
 );
 
 CREATE TABLE cards (
@@ -166,3 +167,5 @@ CREATE TABLE settings (
 1. Создаёт первого пользователя-администратора (из переменных `.env`), если он ещё не создан.
 2. Сканирует непосредственные подкаталоги исходной папки `OLD_MP3`, создаёт или находит раздел с точным именем каждого подкаталога и парсит имена файлов по разделителю `--` (заменяя `_` на пробелы в тексте фраз).
 3. Вставляет записи в таблицу `cards`, копирует MP3-файлы в `data/audio/` с переименованием в `0001.mp3`, `0002.mp3` и т.д.
+
+
