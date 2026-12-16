@@ -161,5 +161,5 @@ async def reset_section_progress(section_id: int, current_user: CurrentUser, db:
 
     return ResetProgressResponse(
         detail="Progress reset",
-        reset_count=result.rowcount or 0,
+        reset_count=result.rowcount or 0, # type: ignore
     )
