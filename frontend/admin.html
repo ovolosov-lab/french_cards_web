@@ -103,6 +103,28 @@
         </section>
 
         <section>
+            <h2 class="app-title">Изменить выбранный раздел</h2>
+            <div class="admin-row">
+                <div>
+                    <label for="edit-section-title">Раздел</label>
+                    <select id="edit-section-select"></select>
+                </div>
+                <div>
+                    <label for="edit-section-title">Название</label>
+                    <input id="edit-section-title" type="text" maxlength="255" required>
+                </div>
+                <div>
+                    <label for="edit-section-shuffle-yes">Включить перемешивание</label>
+                    <label><input id="edit-section-shuffle-yes" type="radio" name="edit-section-shuffle" value="1" checked> Да</label>
+                    <label><input type="radio" name="edit-section-shuffle" value="0"> Нет</label>
+                </div>
+                <div style="flex: 0 0 auto;">
+                    <button id="save-section-button" type="button" class="primary-button">Сохранить раздел</button>
+                </div>
+            </div>
+        </section>
+
+        <section>
             <h2 class="app-title">Разделы</h2>
             <div class="admin-row">
                 <div>

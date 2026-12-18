@@ -11,6 +11,10 @@ const saveSettingsButton = document.getElementById("save-settings-button");
 const newSectionTitleInput = document.getElementById("new-section-title");
 const newSectionShuffleInputs = document.querySelectorAll("input[name=\"new-section-shuffle\"]");
 const createSectionButton = document.getElementById("create-section-button");
+const editSectionSelect = document.getElementById("edit-section-select");
+const editSectionTitleInput = document.getElementById("edit-section-title");
+const editSectionShuffleInputs = document.querySelectorAll("input[name=\"edit-section-shuffle\"]");
+const saveSectionButton = document.getElementById("save-section-button");
 
 const cardsSectionSelect = document.getElementById("cards-section-select");
 const refreshCardsButton = document.getElementById("refresh-cards-button");
@@ -105,6 +109,7 @@ function parsePhrasesFromFilename(filename) {
 function renderSectionsSelects() {
     cardsSectionSelect.replaceChildren();
     uploadSectionSelect.replaceChildren();
+    editSectionSelect.replaceChildren();
 
     if (!state.sections.length) {
         const emptyOption = document.createElement("option");
@@ -112,13 +117,18 @@ function renderSectionsSelects() {
         emptyOption.textContent = "Нет разделов";
         cardsSectionSelect.append(emptyOption.cloneNode(true));
         uploadSectionSelect.append(emptyOption);
+        editSectionSelect.append(emptyOption.cloneNode(true));
         cardsSectionSelect.disabled = true;
         uploadSectionSelect.disabled = true;
+        editSectionSelect.disabled = true;
+        saveSectionButton.disabled = true;
         return;
     }
 
     cardsSectionSelect.disabled = false;
     uploadSectionSelect.disabled = false;
+    editSectionSelect.disabled = false;
+    saveSectionButton.disabled = false;
 
     state.sections.forEach((section) => {
         const option1 = document.createElement("option");
@@ -130,6 +140,11 @@ function renderSectionsSelects() {
         option2.value = String(section.id);
         option2.textContent = section.title;
         uploadSectionSelect.append(option2);
+
+        const option3 = document.createElement("option");
+        option3.value = String(section.id);
+        option3.textContent = section.title;
+        editSectionSelect.append(option3);
     });
 
     if (!state.selectedSectionId || !state.sections.some((section) => section.id === state.selectedSectionId)) {
@@ -138,6 +153,15 @@ function renderSectionsSelects() {
 
     cardsSectionSelect.value = String(state.selectedSectionId);
     uploadSectionSelect.value = String(state.selectedSectionId);
+    editSectionSelect.value = String(state.selectedSectionId);
+    syncEditSectionForm();
+}
+
+function syncEditSectionForm() {
+    const section = state.sections.find((item) => item.id === Number(editSectionSelect.value || state.selectedSectionId));
+    editSectionTitleInput.value = section?.title ?? "";
+    const shuffle = Array.from(editSectionShuffleInputs).find((input) => Number(input.value) === (section?.shuffle_enabled ?? 1));
+    if (shuffle) shuffle.checked = true;
 }
 
 async function loadSections() {
@@ -270,6 +294,33 @@ async function createSection() {
         showMessage(error.message || "Ошибка создания раздела", true);
     } finally {
         createSectionButton.disabled = false;
+    }
+}
+
+async function saveSection() {
+    const sectionId = Number(editSectionSelect.value);
+    const title = editSectionTitleInput.value.trim();
+    const selectedShuffle = Array.from(editSectionShuffleInputs).find((input) => input.checked);
+    const shuffleEnabled = Number(selectedShuffle?.value ?? 1);
+    if (!sectionId || !title) {
+        showMessage("Выберите раздел и введите его название", true);
+        return;
+    }
+    saveSectionButton.disabled = true;
+    try {
+        const updated = await apiFetch(`/api/admin/sections/${sectionId}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ title, shuffle_enabled: shuffleEnabled }),
+        });
+        state.selectedSectionId = sectionId;
+        await loadSections();
+        await loadCardsForSelectedSection();
+        showMessage(`Раздел «${updated.title}» сохранён`);
+    } catch (error) {
+        showMessage(error.message || "Ошибка изменения раздела", true);
+    } finally {
+        saveSectionButton.disabled = state.sections.length === 0;
     }
 }
 
@@ -409,6 +460,8 @@ async function checkAdminAccess() {
 function bindEvents() {
     saveSettingsButton.addEventListener("click", saveSettings);
     createSectionButton.addEventListener("click", createSection);
+    saveSectionButton.addEventListener("click", saveSection);
+    editSectionSelect.addEventListener("change", syncEditSectionForm);
     refreshCardsButton.addEventListener("click", loadCardsForSelectedSection);
     deleteSelectedButton.addEventListener("click", deleteSelectedCards);
     logoutButton.addEventListener("click", logout);

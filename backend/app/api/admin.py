@@ -16,6 +16,7 @@ from app.schemas.admin import (
     AdminDeleteCardsResponse,
     AdminSectionCreate,
     AdminSectionRead,
+    AdminSectionUpdate,
     AdminSettingRead,
     AdminSettingUpdate,
 )
@@ -60,6 +61,25 @@ async def create_section(payload: AdminSectionCreate, current_admin: CurrentAdmi
     await db.refresh(section)
     logger.info("Admin created section '{}' (id={})", section.title, section.id)
 
+    return AdminSectionRead(id=section.id, title=section.title, shuffle_enabled=section.shuffle_enabled)
+
+
+@router.put("/sections/{section_id}", response_model=AdminSectionRead)
+async def update_section(section_id: int, payload: AdminSectionUpdate, current_admin: CurrentAdmin, db: DbSession) -> AdminSectionRead:
+    del current_admin
+    section = await db.get(Section, section_id)
+    if section is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Section not found")
+    title = payload.title.strip()
+    if not title:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Section title cannot be empty")
+    duplicate = (await db.execute(select(Section).where(Section.title == title, Section.id != section_id))).scalar_one_or_none()
+    if duplicate is not None:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Section already exists")
+    section.title = title
+    section.shuffle_enabled = payload.shuffle_enabled
+    await db.commit()
+    await db.refresh(section)
     return AdminSectionRead(id=section.id, title=section.title, shuffle_enabled=section.shuffle_enabled)
 
 

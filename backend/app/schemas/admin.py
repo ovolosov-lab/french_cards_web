@@ -6,6 +6,9 @@ class AdminSectionCreate(BaseModel):
     shuffle_enabled: int = Field(default=1, ge=0, le=1)
 
 
+class AdminSectionUpdate(AdminSectionCreate):
+
+
 class AdminSectionRead(BaseModel):
     id: int
     title: str
