@@ -7,6 +7,7 @@ class AdminSectionCreate(BaseModel):
 
 
 class AdminSectionUpdate(AdminSectionCreate):
+    pass
 
 
 class AdminSectionRead(BaseModel):
